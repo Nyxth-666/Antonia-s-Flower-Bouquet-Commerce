@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout | Antonia's{% endblock %}
+
+{% block content %}
+<section class="min-h-[60vh] bg-background">
+    <div class="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8 lg:px-0">
+        <h1 class="font-serif text-xl font-bold text-foreground sm:text-2xl">Checkout</h1>
+
+        {% if not store_open %}
+            <p class="mt-3 rounded-button border border-border bg-card p-3 text-xs text-error">The shop is not accepting orders right now.</p>
+        {% endif %}
+        {% if below_minimum %}
+            <p class="mt-3 rounded-button border border-border bg-card p-3 text-xs text-error">The minimum order is ₱{{ minimum_order|floatformat:2 }}. Add more to your cart to continue.</p>
+        {% endif %}
+
+        <form method="post" class="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            {% csrf_token %}
+
+            <div class="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-6">
+                <h2 class="font-serif text-sm font-bold text-foreground">Delivery details</h2>
+
+                {% if form.non_field_errors %}
+                    <p class="text-xs text-error">{{ form.non_field_errors.0 }}</p>
+                {% endif %}
+
+                <div class="grid gap-1.5">
+                    <label for="id_recipient_name" class="text-xs text-foreground">Recipient name</label>
+                    <input id="id_recipient_name" type="text" name="recipient_name" value="{{ form.recipient_name.value|default:'' }}" maxlength="150" required autocomplete="name"
+                        class="h-10 w-full rounded-button border border-border bg-background px-3 text-sm outline-none transition focus:border-primary">
+                    {% if form.recipient_name.errors %}<p class="text-[11px] text-error">{{ form.recipient_name.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-1.5">
+                        <label for="id_phone" class="text-xs text-foreground">Phone number</label>
+                        <input id="id_phone" type="tel" name="phone" value="{{ form.phone.value|default:'' }}" maxlength="20" required autocomplete="tel"
+                            class="h-10 w-full rounded-button border border-border bg-background px-3 text-sm outline-none transition focus:border-primary">
+                        {% if form.phone.errors %}<p class="text-[11px] text-error">{{ form.phone.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="grid gap-1.5">
+                        <label for="id_email" class="text-xs text-foreground">Email</label>
+                        <input id="id_email" type="email" name="email" value="{{ form.email.value|default:'' }}" required autocomplete="email"
+                            class="h-10 w-full rounded-button border border-border bg-background px-3 text-sm outline-none transition focus:border-primary">
+                        {% if form.email.errors %}<p class="text-[11px] text-error">{{ form.email.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="grid gap-1.5">
+                    <label for="id_address" class="text-xs text-foreground">Street address, barangay</label>
+                    <input id="id_address" type="text" name="address" value="{{ form.address.value|default:'' }}" maxlength="255" required autocomplete="street-address"
+                        class="h-10 w-full rounded-button border border-border bg-background px-3 text-sm outline-none transition focus:border-primary">
+                    {% if form.address.errors %}<p class="text-[11px] text-error">{{ form.address.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div class="grid gap-1.5">
+                        <label for="id_city" class="text-xs text-foreground">City / municipality</label>
+                        <input id="id_city" type="text" name="city" value="{{ form.city.value|default:'' }}" maxlength="100" required autocomplete="address-level2"
+                            class="h-10 w-full rounded-button border border-border bg-background px-3 text-sm outline-none transition focus:border-primary">
+                        {% if form.city.errors %}<p class="text-[11px] text-error">{{ form.city.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div class="grid gap-1.5">
+                        <label for="id_delivery_date" class="text-xs text-foreground">Delivery date</label>
+                        <input id="id_delivery_date" type="date" name="delivery_date" value="{{ form.delivery_date.value|default:'' }}" required
+                            class="h-10 w-full rounded-button border border-border bg-background px-3 text-sm outline-none transition focus:border-primary">
+                        {% if form.delivery_date.errors %}<p class="text-[11px] text-error">{{ form.delivery_date.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="grid gap-1.5">
+                    <label for="id_delivery_note" class="text-xs text-foreground">Delivery note (optional)</label>
+                    <textarea id="id_delivery_note" name="delivery_note" rows="3" maxlength="300"
+                        class="w-full resize-none rounded-button border border-border bg-background p-3 text-sm outline-none transition focus:border-primary">{{ form.delivery_note.value|default:'' }}</textarea>
+                    {% if form.delivery_note.errors %}<p class="text-[11px] text-error">{{ form.delivery_note.errors.0 }}</p>{% endif %}
+                </div>
+
+                <fieldset class="grid gap-2">
+                    <legend class="text-xs text-foreground">Payment method</legend>
+                    {% for value, label in payment_methods %}
+                        <label class="flex items-center gap-2 text-sm text-foreground">
+                            <input type="radio" name="payment_method" value="{{ value }}" {% if form.payment_method.value == value or not form.payment_method.value and forloop.first %}checked{% endif %}>
+                            {{ label }}
+                        </label>
+                    {% endfor %}
+                    <p class="text-[11px] text-muted">For GCash, we will message you the payment details once your order is confirmed.</p>
+                    {% if form.payment_method.errors %}<p class="text-[11px] text-error">{{ form.payment_method.errors.0 }}</p>{% endif %}
+                </fieldset>
+            </div>
+
+            <aside class="h-fit rounded-card border border-border bg-card p-3 sm:p-4">
+                <h2 class="font-serif text-sm font-bold text-foreground">Order Summary</h2>
+
+                <ul class="mt-3 grid gap-2 border-b border-border pb-3 text-[11px] text-muted">
+                    {% for item in items %}
+                        <li class="flex justify-between gap-2">
+                            <span class="min-w-0">
+                                {{ item.bouquet.name }} × {{ item.quantity }}
+                                {% if item.problem %}<span class="block text-error">{{ item.problem }}</span>{% endif %}
+                            </span>
+                            <span class="shrink-0">₱{{ item.subtotal|floatformat:2 }}</span>
+                        </li>
+                    {% endfor %}
+                    {% for item in custom_items %}
+                        <li class="flex justify-between gap-2">
+                            <span class="min-w-0">
+                                {{ item.custom_bouquet.name|default:"Custom bouquet" }} × {{ item.quantity }}
+                                <span class="block truncate text-[10px]">{{ item.custom_bouquet.describe }}</span>
+                            </span>
+                            <span class="shrink-0">₱{{ item.subtotal|floatformat:2 }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <dl class="mt-3 space-y-2 text-[11px] text-muted">
+                    <div class="flex items-center justify-between">
+                        <dt>Subtotal</dt>
+                        <dd>₱{{ subtotal|floatformat:2 }}</dd>
+                    </div>
+                    <div class="flex items-center justify-between border-b border-border pb-2">
+                        <dt>Delivery</dt>
+                        <dd>₱{{ delivery_fee|floatformat:2 }}</dd>
+                    </div>
+                </dl>
+
+                <div class="mt-3 flex items-center justify-between font-serif text-xs font-bold text-foreground">
+                    <span>Total Cost</span>
+                    <span>₱{{ total|floatformat:2 }}</span>
+                </div>
+
+                <button type="submit" {% if below_minimum or not store_open %}disabled{% endif %}
+                    class="mt-4 w-full rounded-button bg-[#e05561] py-1.5 text-xs font-medium text-white transition hover:bg-[#c9434f] disabled:cursor-not-allowed disabled:opacity-60">
+                    Place Order
+                </button>
+                <a href="{% url 'orders:cart' %}" class="mt-3 block text-center text-[11px] text-muted hover:underline">Back to cart</a>
+            </aside>
+        </form>
+    </div>
+</section>
+{% endblock %}

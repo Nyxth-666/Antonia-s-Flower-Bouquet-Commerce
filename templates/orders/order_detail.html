@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Order {{ order.reference }} | Antonia's{% endblock %}
+
+{% block content %}
+<section class="min-h-[60vh] bg-background">
+    <div class="mx-auto w-full max-w-[900px] px-4 py-6 sm:px-6 sm:py-8 lg:px-0">
+        <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+                <h1 class="font-serif text-xl font-bold text-foreground sm:text-2xl">Order {{ order.reference }}</h1>
+                <p class="mt-1 text-xs text-muted">Placed {{ order.created_at|date:"M j, Y g:i A" }}</p>
+            </div>
+            <span class="rounded-full px-3 py-1 text-xs text-white {% if order.status == 'delivered' %}bg-success{% elif order.status == 'cancelled' %}bg-error{% else %}bg-[#F08A24]{% endif %}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+
+        {% if order.status != 'cancelled' %}
+        <ol class="mt-5 flex flex-wrap gap-x-3 gap-y-1">
+            {% for label in steps %}
+                <li class="flex items-center gap-1.5 text-xs font-medium text-foreground">
+                    <span class="size-2.5 shrink-0 rounded-full {% if order.status == 'delivered' %}bg-success{% elif forloop.counter0 <= order.step_index %}bg-error{% else %}bg-[#F08A24]{% endif %}"></span>
+                    {{ label }}
+                </li>
+            {% endfor %}
+        </ol>
+        {% endif %}
+
+        <div class="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_280px]">
+            <div class="rounded-card border border-border bg-card p-4 sm:p-6">
+                <h2 class="font-serif text-sm font-bold text-foreground">Items</h2>
+                <ul class="mt-3 divide-y divide-border">
+                    {% for item in order.items.all %}
+                        <li class="flex justify-between gap-3 py-3 text-xs">
+                            <div class="min-w-0">
+                                <p class="font-bold text-foreground">{{ item.name }} × {{ item.quantity }}</p>
+                                {% if item.details %}<p class="mt-0.5 text-[11px] text-muted">{{ item.details }}</p>{% endif %}
+                            </div>
+                            <span class="shrink-0 text-foreground">₱{{ item.line_total|floatformat:2 }}</span>
+                        </li>
+                    {% endfor %}
+                </ul>
+
+                <dl class="mt-3 space-y-2 border-t border-border pt-3 text-[11px] text-muted">
+                    <div class="flex justify-between"><dt>Subtotal</dt><dd>₱{{ order.subtotal|floatformat:2 }}</dd></div>
+                    <div class="flex justify-between"><dt>Delivery</dt><dd>₱{{ order.delivery_fee|floatformat:2 }}</dd></div>
+                    <div class="flex justify-between font-serif text-xs font-bold text-foreground"><dt>Total</dt><dd>₱{{ order.total|floatformat:2 }}</dd></div>
+                </dl>
+            </div>
+
+            <div class="grid h-fit gap-4 rounded-card border border-border bg-card p-4 text-xs text-foreground sm:p-6">
+                <div>
+                    <h2 class="font-serif text-sm font-bold">Delivery</h2>
+                    <p class="mt-2">{{ order.recipient_name }}</p>
+                    <p class="text-muted">{{ order.phone }}</p>
+                    <p class="text-muted">{{ order.address }}, {{ order.city }}</p>
+                    <p class="mt-1 text-muted">On {{ order.delivery_date|date:"M j, Y" }}</p>
+                    {% if order.delivery_note %}<p class="mt-1 text-muted">Note: {{ order.delivery_note }}</p>{% endif %}
+                </div>
+                <div>
+                    <h2 class="font-serif text-sm font-bold">Payment</h2>
+                    <p class="mt-2 text-muted">{{ order.get_payment_method_display }} · {{ order.get_payment_status_display }}</p>
+                </div>
+
+                {% if order.can_cancel %}
+                    <form method="post" action="{% url 'orders:cancel_order' order.reference %}">
+                        {% csrf_token %}
+                        <button type="submit" class="w-full rounded-button border border-error py-1.5 text-xs font-medium text-error transition hover:bg-error hover:text-white">
+                            Cancel order
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+
+        <a href="{% url 'accounts:accounts' %}" class="mt-6 inline-block text-xs text-muted hover:underline">Back to my orders</a>
+    </div>
+</section>
+{% endblock %}
