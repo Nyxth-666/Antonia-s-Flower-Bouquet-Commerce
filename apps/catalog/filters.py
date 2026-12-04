@@ -2,10 +2,14 @@ from django.db.models import Q
 from .models import Bouquet
 
 
+def _ids(request, name):
+    return [int(value) for value in request.GET.getlist(name) if value.isdigit()]
+
+
 def filter_bouquets(request):
     bouquets = Bouquet.objects.all()
 
-    search_query = request.GET.get("q", "").strip()
+    search_query = request.GET.get("q", "").strip()[:100]
 
     if search_query:
         bouquets = bouquets.filter(
@@ -17,25 +21,25 @@ def filter_bouquets(request):
             | Q(color__name__icontains=search_query)
         )
 
-    occasion_ids = request.GET.getlist("occasion")
+    occasion_ids = _ids(request, "occasion")
     if occasion_ids:
         bouquets = bouquets.filter(
             occasions__id__in=occasion_ids
         )
 
-    color_ids = request.GET.getlist("color")
+    color_ids = _ids(request, "color")
     if color_ids:
         bouquets = bouquets.filter(
             color__id__in=color_ids
         )
 
-    flower_type_ids = request.GET.getlist("flower_type")
+    flower_type_ids = _ids(request, "flower_type")
     if flower_type_ids:
         bouquets = bouquets.filter(
             flower_type__id__in=flower_type_ids
         )
 
-    arrangement_type_ids = request.GET.getlist("product_type")
+    arrangement_type_ids = _ids(request, "product_type")
     if arrangement_type_ids:
         bouquets = bouquets.filter(
             arrangement_type__id__in=arrangement_type_ids
