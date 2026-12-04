@@ -4,8 +4,9 @@
   "description": "A full-stack flower bouquet commerce website for Antonia's, built with Django, Tailwind CSS, HTML, and JavaScript.",
   "main": "index.js",
   "scripts": {
-    "dev:css": "npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css --watch",
-    "build:css": "npx @tailwindcss/cli -i ./static/src/input.css -o ./static/css/output.css"
+    "dev:css": "npx @tailwindcss/cli -i ./assets/input.css -o ./static/css/output.css --watch",
+    "build:css": "npx @tailwindcss/cli -i ./assets/input.css -o ./static/css/output.css",
+    "build": "npm run build:css && python manage.py collectstatic --noinput"
   },
   "repository": {
     "type": "git",
