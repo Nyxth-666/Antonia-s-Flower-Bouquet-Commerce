@@ -124,7 +124,13 @@ document.addEventListener("submit", async event => {
         }
 
         if (!response.ok) {
-            throw new Error(`Add to cart failed (${response.status}).`);
+            let message = "Could not update your cart. Please try again.";
+            try {
+                const data = await response.json();
+                if (data.message) message = data.message;
+            } catch (parseError) {}
+            showCartToast(message, true);
+            return;
         }
 
         const result = await response.json();
