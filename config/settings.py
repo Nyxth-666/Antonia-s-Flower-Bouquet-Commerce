@@ -14,11 +14,24 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(BASE_DIR / ".env")
 
+CLOUDINARY_STORAGE = {
+    "CLOUD_NAME": os.getenv("CLOUDINARY_CLOUD_NAME"),
+    "API_KEY": os.getenv("CLOUDINARY_API_KEY"),
+    "API_SECRET": os.getenv("CLOUDINARY_API_SECRET"),
+}
+
 if "runserver" in sys.argv and "DEV_BOOT_ID" not in os.environ:
     os.environ["DEV_BOOT_ID"] = uuid.uuid4().hex
 
 SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG", "False").lower() in ("true", "1", "yes")
+
+SECURE_SSL_REDIRECT = not DEBUG
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -28,14 +41,23 @@ ALLOWED_HOSTS = [
     if host.strip()
 ]
 
+CSRF_TRUSTED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv("CSRF_TRUSTED_ORIGINS", "").split(",")
+    if origin.strip()
+]
+
 INSTALLED_APPS = [
-    "unfold", # For customizing Django admin, placed before "django.contrib.admin"
+    "unfold",
     "django.contrib.admin",
     "django.contrib.auth",
     "django.contrib.contenttypes",
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+
+    "cloudinary_storage",
+    "cloudinary",
 
     "apps.core",
     "apps.accounts",
@@ -50,11 +72,18 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    "whitenoise.middleware.WhiteNoiseMiddleware",
+
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
-    'apps.core.middleware.DevLogoutOnStartupMiddleware',
+
+    *(
+        ["apps.core.middleware.DevLogoutOnStartupMiddleware"]
+        if DEBUG else []
+    ),
+
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -126,12 +155,22 @@ USE_I18N = True
 
 USE_TZ = True
 
-
-STATIC_URL = "static/"
+STATIC_URL = "/static/"
 
 STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
+
+STATIC_ROOT = BASE_DIR / "staticfiles"
+
+STORAGES = {
+    "default": {
+        "BACKEND": "config.storage.CustomMediaCloudinaryStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
@@ -141,7 +180,7 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
-# Email: real SMTP when SMTP_HOST is set in .env, otherwise print emails in the terminal
+
 _smtp_host = os.getenv("SMTP_HOST", "").strip()
 
 if _smtp_host:
@@ -165,7 +204,7 @@ else:
     }
 
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "Antonia's Flowers <no-reply@localhost>")
-# Authentication redirects
+
 LOGIN_URL = "accounts:login"
 LOGIN_REDIRECT_URL = "accounts:accounts"
 LOGOUT_REDIRECT_URL = "core:home"
@@ -184,7 +223,6 @@ MAILERS = {
 
 DEFAULT_FROM_EMAIL = f"Antonia's Flowers <{os.environ.get('EMAIL_HOST_USER')}>"
 
-# UNFOLD DOCS: https://unfoldadmin.com/docs/configuration/settings/
 UNFOLD = {
     "THEME": "light",
     "SITE_TITLE": "Antonia's Flowershop",

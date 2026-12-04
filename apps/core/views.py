@@ -1,5 +1,5 @@
 import time
-from datetime import datetime, time, timedelta
+from datetime import datetime, timedelta
 from decimal import Decimal
 
 from django.contrib import admin, messages
@@ -289,7 +289,7 @@ def monthly_activity(months=6):
     starts = last_month_starts(months)
     # Filter on the datetime column directly (not created_at__date) so the
     # predicate stays sargable and can use an index if one is added.
-    window_start = timezone.make_aware(datetime.combine(starts[0], time.min))
+    window_start = timezone.make_aware(datetime.combine(starts[0], datetime.min.time()))
     rows = (
         CustomBouquet.objects.filter(created_at__gte=window_start)
         .annotate(bucket=TruncMonth("created_at"))
