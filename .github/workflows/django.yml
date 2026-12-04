@@ -3,7 +3,7 @@ name: Django CI
 on:
   push:
     branches:
-      - main
+      - "**"
   pull_request:
     branches:
       - main
@@ -11,6 +11,10 @@ on:
 jobs:
   django:
     runs-on: ubuntu-latest
+
+    env:
+      SECRET_KEY: ci-test-secret-key
+      DEBUG: "True"
 
     steps:
       - name: Checkout repository
@@ -27,19 +31,18 @@ jobs:
           pip install -r requirements.txt
 
       - name: Django system check
-        env:
-          SECRET_KEY: ci-test-secret-key
-          DEBUG: "True"
         run: python manage.py check
 
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
       - name: Run migrations
-        env:
-          SECRET_KEY: ci-test-secret-key
-          DEBUG: "True"
         run: python manage.py migrate --noinput
 
       - name: Run tests
-        env:
-          SECRET_KEY: ci-test-secret-key
-          DEBUG: "True"
         run: python manage.py test
+
+      - name: Collect static files with production settings
+        env:
+          DEBUG: "False"
+        run: python manage.py collectstatic --noinput
