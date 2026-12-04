@@ -28,9 +28,8 @@ from apps.contact.models import ContactMessage
 from apps.core.data.flower_meaning import FLOWER_MEANINGS
 from apps.core.forms import NotificationForm, ProductForm, ProfileForm, StoreSettingsForm
 from apps.core.models import NotificationPreference, StoreSettings
-from apps.customization.models import CustomBouquet
 from apps.favorites.models import Favorite
-from apps.orders.models import Cart, CartItem, CustomCartItem
+from apps.orders.models import Cart, CartItem, CustomCartItem, Order
 
 
 def admin_ctx(request, title, **extra):
@@ -112,6 +111,8 @@ def profile_settings(request):
 
 
 LOW_STOCK_THRESHOLD = 5
+
+COUNTED_ORDERS = ~Q(status=Order.Status.CANCELLED)
 
 STATUS_CHOICES = [("active", "Active"), ("out", "Out of Stock"), ("inactive", "Inactive")]
 STOCK_CHOICES = [("in", "In Stock"), ("low", "Low Stock"), ("out", "Out of Stock")]
@@ -291,10 +292,10 @@ def monthly_activity(months=6):
     # predicate stays sargable and can use an index if one is added.
     window_start = timezone.make_aware(datetime.combine(starts[0], datetime.min.time()))
     rows = (
-        CustomBouquet.objects.filter(created_at__gte=window_start)
+        Order.objects.filter(COUNTED_ORDERS, created_at__gte=window_start)
         .annotate(bucket=TruncMonth("created_at"))
         .values("bucket")
-        .annotate(value=Sum("total_price"), count=Count("id"))
+        .annotate(value=Sum("total"), count=Count("id"))
         .order_by("bucket")
     )
     data = {(row["bucket"].year, row["bucket"].month): row for row in rows}
@@ -314,10 +315,10 @@ def yearly_activity(years=5):
     year_list = last_years(years)
     window_start = timezone.make_aware(datetime(year_list[0], 1, 1))
     rows = (
-        CustomBouquet.objects.filter(created_at__gte=window_start)
+        Order.objects.filter(COUNTED_ORDERS, created_at__gte=window_start)
         .annotate(bucket=TruncYear("created_at"))
         .values("bucket")
-        .annotate(value=Sum("total_price"), count=Count("id"))
+        .annotate(value=Sum("total"), count=Count("id"))
         .order_by("bucket")
     )
     data = {row["bucket"].year: row for row in rows}
@@ -455,13 +456,13 @@ def dashboard(request):
             product.stock_tone = "warning"
 
     # Custom bouquets / studio
-    custom_stats = CustomBouquet.objects.aggregate(
+    custom_stats = Order.objects.filter(COUNTED_ORDERS).aggregate(
         total_count=Count("id"),
-        total_value=Sum("total_price"),
+        total_value=Sum("total"),
         period_count=Count("id", filter=Q(created_at__gte=period_start_dt)),
-        period_value=Sum("total_price", filter=Q(created_at__gte=period_start_dt)),
+        period_value=Sum("total", filter=Q(created_at__gte=period_start_dt)),
         previous_value=Sum(
-            "total_price",
+            "total",
             filter=Q(created_at__gte=previous_start_dt, created_at__lt=period_start_dt),
         ),
     )
@@ -479,19 +480,19 @@ def dashboard(request):
     annual_chart = build_bar_chart(yearly_activity())
     studio_area = build_area_chart(monthly_items)
 
-    in_cart_query = CustomCartItem.objects.filter(custom_bouquet=OuterRef("pk"))
     recent_builds = list(
-        CustomBouquet.objects.select_related("user", "size")
-        .annotate(in_cart=Exists(in_cart_query))
+        Order.objects.select_related("user")
+        .annotate(line_count=Count("items"))
         .order_by("-created_at")[:5]
     )
     for build in recent_builds:
-        customer_name = build.user.get_full_name().strip() or build.user.username
-        build.customer_name = customer_name
-        build.reference = f"CB-{build.pk:04d}"
-        build.total_display = peso(build.total_price)
-        build.status_label = "In cart" if build.in_cart else "Saved"
-        build.status_tone = "success" if build.in_cart else "neutral"
+        build.customer_name = build.recipient_name
+        build.name = f"{build.line_count} item{'' if build.line_count == 1 else 's'}"
+        build.total_display = peso(build.total)
+        build.status_label = build.get_status_display()
+        build.status_tone = (
+            "success" if build.status == Order.Status.DELIVERED else "neutral"
+        )
 
     # Carts
     week_start = now - timedelta(days=7)

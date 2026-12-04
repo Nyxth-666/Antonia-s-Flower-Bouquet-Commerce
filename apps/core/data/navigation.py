@@ -3,8 +3,6 @@ from django.urls import reverse_lazy
 
 EXCLUDED_APPS = {"auth"}
 
-# Icons use Google Material Symbols names, which Unfold renders from its bundled font.
-# Fallback for models without an explicit entry.
 DEFAULT_MODEL_ICON = "table_chart"
 
 MODEL_ICONS = {
@@ -16,11 +14,13 @@ MODEL_ICONS = {
     "catalog.FlowerType": "yard",
     "catalog.Occasion": "celebration",
     "contact.Entry": "contact_mail",
+    "contact.ContactMessage": "contact_mail",
     "customization.AddOn": "extension",
     "customization.BouquetSize": "straighten",
     "customization.CustomBouquet": "design_services",
     "customization.FlowerOption": "spa",
     "customization.WrappingOption": "card_giftcard",
+    "orders.Order": "receipt_long",
     "orders.CartItem": "shopping_basket",
     "orders.Cart": "shopping_cart",
     "orders.CustomCartItem": "shopping_cart_checkout",

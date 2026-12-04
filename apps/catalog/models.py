@@ -1,4 +1,10 @@
+from decimal import Decimal
+
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
+
+hex_color_validator = RegexValidator(r"^#[0-9A-Fa-f]{6}$", "Enter a HEX color such as #FFC0CB.")
+
 
 class Occasion(models.Model):
     name = models.CharField(max_length=100, unique=True)
@@ -52,6 +58,7 @@ class Color(models.Model):
     name = models.CharField(max_length=100, unique=True)
     hex_code = models.CharField(
         max_length=7,
+        validators=[hex_color_validator],
         help_text="Enter a HEX color code, e.g. #FFC0CB",
     )
 
@@ -69,6 +76,7 @@ class Bouquet(models.Model):
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
+        validators=[MinValueValidator(Decimal("0.01"))],
     )
 
     size = models.CharField(max_length=100)
@@ -106,6 +114,7 @@ class Bouquet(models.Model):
         max_digits=3,
         decimal_places=2,
         default=0,
+        validators=[MinValueValidator(0), MaxValueValidator(5)],
     )
 
     rating_count = models.PositiveIntegerField(default=0)
@@ -120,6 +129,21 @@ class Bouquet(models.Model):
 
     class Meta:
         ordering = ["name"]
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(price__gte=0),
+                name="bouquet_price_non_negative",
+            ),
+            models.CheckConstraint(
+                condition=models.Q(rating__gte=0, rating__lte=5),
+                name="bouquet_rating_between_0_and_5",
+            ),
+        ]
+
+    @property
+    def in_stock(self):
+        return self.available and self.quantity > 0
 
     def __str__(self):
         return self.name
+

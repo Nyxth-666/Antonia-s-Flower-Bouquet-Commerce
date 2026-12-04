@@ -180,6 +180,33 @@ class CustomBouquet(models.Model):
             ),
         ]
 
+    def describe(self):
+        parts = [self.size.name]
+
+        flowers = ", ".join(
+            f"{entry.quantity} x {entry.flower.flower_type.name}"
+            for entry in self.flowers.all()
+        )
+        if flowers:
+            parts.append(flowers)
+
+        if self.wrapping:
+            wrapping = self.wrapping.name
+            if self.wrapping_color:
+                wrapping = f"{wrapping} ({self.wrapping_color.name})"
+            parts.append(wrapping)
+        elif self.wrapping_color:
+            parts.append(f"{self.wrapping_color.name} wrap")
+
+        addons = ", ".join(entry.addon.name for entry in self.addons.all())
+        if addons:
+            parts.append(addons)
+
+        if self.message:
+            parts.append(f"Card: {self.message}")
+
+        return " | ".join(parts)
+
     def __str__(self):
         return self.name or f"Custom bouquet #{self.pk}"
 

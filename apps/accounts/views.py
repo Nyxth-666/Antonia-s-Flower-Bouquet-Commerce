@@ -10,7 +10,10 @@ from .passwords import password_error_messages
 from .forms import RegisterForm
 
 from django.contrib.auth.views import LoginView, PasswordResetConfirmView
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
+from django.utils import timezone
+
+from apps.orders.models import Order
 
 PROFILE_TABS = [
     {"page": "profile",  "label": "Profile",   "template": "components/ui/cards/change-profile-card.html"},
@@ -18,18 +21,31 @@ PROFILE_TABS = [
     {"page": "settings", "label": "Settings",  "template": "components/ui/cards/profile-settings-card.html"},
 ]
 
-SAMPLE_ORDER = [
-    {"order_id": "PS-48213", "order_date": "Sep 12, 2026", "status": "Delivered",
-     "item": "Medium Custom Bouquet", "price": "₱1180", "item_count": "1 item"},
-    {"order_id": "PS-48214", "order_date": "Sep 12, 2026", "status": "Out for delivery",
-     "item": "Medium Custom Bouquet", "price": "₱1180", "item_count": "1 item"},
-    {"order_id": "PS-48215", "order_date": "Sep 12, 2026", "status": "Confirmed",
-     "item": "Medium Custom Bouquet", "price": "₱1180", "item_count": "1 item"},
-    {"order_id": "PS-48215", "order_date": "Sep 12, 2026", "status": "Preparing",
-    "item": "Medium Custom Bouquet", "price": "₱1180", "item_count": "1 item"},
-]
-STATUS_STEPS = {"Confirmed": 0, "Preparing": 1, "Out for delivery": 2, "Delivered": 3}
-ORDER_STEPS = list(STATUS_STEPS)
+ORDER_STEPS = [label for _, label in Order.STEPS]
+STATUS_STEPS = {status.value: index for index, (status, _) in enumerate(Order.STEPS)}
+
+
+def build_order_rows(user):
+    rows = []
+    orders = Order.objects.filter(user=user).prefetch_related("items")[:50]
+    for order in orders:
+        items = list(order.items.all())
+        first = items[0].name if items else "Order"
+        extra = len(items) - 1
+        units = sum(item.quantity for item in items)
+        rows.append({
+            "order_id": order.reference,
+            "order_date": timezone.localtime(order.created_at).strftime("%b %d, %Y"),
+            "status": order.get_status_display(),
+            "status_key": order.status,
+            "item": first if extra <= 0 else f"{first} + {extra} more",
+            "price": f"₱{order.total:,.2f}",
+            "item_count": f"{units} item{'' if units == 1 else 's'}",
+            "step": STATUS_STEPS.get(order.status, -1),
+            "url": reverse("orders:order_detail", args=[order.reference]),
+        })
+    return rows
+
 
 @login_required
 def accounts_page(request):
@@ -65,8 +81,6 @@ def accounts_page(request):
             messages.success(request, "Your profile was updated.")
             return redirect("accounts:accounts")
 
-    orders = [{**o, "step": STATUS_STEPS.get(o["status"], -1)} for o in SAMPLE_ORDER]
-
     password_form = PasswordChangeForm(request.user)
     password_errors = {}
 
@@ -81,7 +95,7 @@ def accounts_page(request):
         
     return render(request, "accounts/accounts.html", {
         "profile_tabs": PROFILE_TABS,
-        "sample_order": orders,
+        "orders": build_order_rows(request.user),
         "steps": ORDER_STEPS,
         "profile_errors": errors,
         "password_form": password_form,

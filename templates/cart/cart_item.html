@@ -11,6 +11,9 @@
             <p class="truncate font-serif text-xs font-bold text-foreground">
                 {{ product.name|default:"Custom Bouquet" }}
             </p>
+            {% if kind == "custom" %}
+                <p class="truncate text-[9px] text-muted">{{ product.describe }}</p>
+            {% endif %}
             <form method="post" action="{% url 'orders:remove_item' kind item.id %}" data-cart-remove-form>
                 {% csrf_token %}
                 <button type="submit" class="text-[9px] text-error hover:underline">Remove</button>

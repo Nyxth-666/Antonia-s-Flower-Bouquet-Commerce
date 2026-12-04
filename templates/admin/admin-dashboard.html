@@ -124,9 +124,9 @@
                             <img src="{% static 'icons/chart-bar.svg' %}" alt="" width="24" height="24" class="size-5">
                         </span>
                         <div>
-                            <h2 class="font-heading text-xl font-bold text-foreground">Custom Bouquet Activity</h2>
+                            <h2 class="font-heading text-xl font-bold text-foreground">Sales Activity</h2>
                             <div class="mt-1 flex flex-wrap items-center gap-2">
-                                <p class="text-sm font-bold text-muted">Value of bouquets built in the studio</p>
+                                <p class="text-sm font-bold text-muted">Value of orders placed</p>
                                 {% include "admin/admin-trend-badge.html" with trend=custom_period_trend only %}
                             </div>
                         </div>
@@ -139,7 +139,7 @@
                             <button type="button" role="tab" aria-selected="false" aria-controls="chart-panel-annually" id="chart-tab-annually" data-chart-tab="annually"
                                     class="rounded-full px-3 py-1.5 text-xs font-bold text-muted transition hover:text-foreground">Annually</button>
                         </div>
-                        <a href="{% url 'admin:customization_custombouquet_changelist' %}" aria-label="View custom bouquets"
+                        <a href="{% url 'admin:orders_order_changelist' %}" aria-label="View orders"
                            class="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted transition hover:border-accent hover:text-secondary">
                             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M7 17 17 7M7 7h10v10"/>
@@ -158,7 +158,7 @@
                 </div>
 
                 <div class="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4 text-sm font-bold text-muted">
-                    <p>This period: <span class="text-foreground">{{ custom_period_value_display }}</span> across {{ custom_period_count }} bouquet{{ custom_period_count|pluralize }}</p>
+                    <p>This period: <span class="text-foreground">{{ custom_period_value_display }}</span> across {{ custom_period_count }} order{{ custom_period_count|pluralize }}</p>
                     <p>{{ period_favorites_count }} favorite{{ period_favorites_count|pluralize }} added</p>
                 </div>
             </section>
@@ -174,11 +174,11 @@
                                 <img src="{% static 'icons/flower.svg' %}" alt="" width="24" height="24" class="size-5">
                             </span>
                             <div>
-                                <h2 class="font-heading text-lg font-bold text-foreground">Studio Value</h2>
-                                <p class="mt-1 text-sm font-bold text-muted">Saved custom bouquets</p>
+                                <h2 class="font-heading text-lg font-bold text-foreground">Total Sales</h2>
+                                <p class="mt-1 text-sm font-bold text-muted">All orders except cancelled</p>
                             </div>
                         </div>
-                        <a href="{% url 'admin:customization_custombouquet_changelist' %}" aria-label="View custom bouquets"
+                        <a href="{% url 'admin:orders_order_changelist' %}" aria-label="View orders"
                            class="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted transition hover:border-accent hover:text-secondary">
                             <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                 <path d="M7 17 17 7M7 7h10v10"/>
@@ -190,10 +190,10 @@
                         <p class="text-4xl font-bold tracking-tight text-foreground">{{ custom_total_value_display }}</p>
                         {% include "admin/admin-trend-badge.html" with trend=custom_period_trend only %}
                     </div>
-                    <p class="mt-1 text-sm font-bold text-muted">{{ custom_total_count }} custom bouquet{{ custom_total_count|pluralize }} saved</p>
+                    <p class="mt-1 text-sm font-bold text-muted">{{ custom_total_count }} order{{ custom_total_count|pluralize }} placed</p>
 
                     <div class="mt-6">
-                        <svg viewBox="0 0 320 96" class="h-24 w-full overflow-visible" role="img" aria-label="Studio value trend for the last 6 months" preserveAspectRatio="none">
+                        <svg viewBox="0 0 320 96" class="h-24 w-full overflow-visible" role="img" aria-label="Sales trend for the last 6 months" preserveAspectRatio="none">
                             <defs>
                                 <linearGradient id="studio-area-fill" x1="0" y1="0" x2="0" y2="1">
                                     <stop offset="0%" stop-color="#7A4035" stop-opacity="0.28"/>
@@ -208,7 +208,7 @@
                             {% for label in studio_area.labels %}<span>{{ label }}</span>{% endfor %}
                         </div>
                         {% if not studio_area.has_data %}
-                            <p class="mt-3 text-sm font-bold text-muted">No studio activity yet.</p>
+                            <p class="mt-3 text-sm font-bold text-muted">No sales yet.</p>
                         {% endif %}
                     </div>
                 </section>
@@ -254,9 +254,9 @@
                 <header class="flex flex-wrap items-start justify-between gap-4 p-6">
                     <div>
                         <h2 class="font-heading text-2xl font-bold text-foreground">Previous Orders</h2>
-                        <p class="mt-1 text-sm font-bold text-muted">Recent custom bouquet records — full order tracking coming soon.</p>
+                        <p class="mt-1 text-sm font-bold text-muted">Latest customer orders.</p>
                     </div>
-                    <a href="{% url 'admin:customization_custombouquet_changelist' %}" aria-label="View all custom bouquets"
+                    <a href="{% url 'admin:orders_order_changelist' %}" aria-label="View all orders"
                        class="grid size-9 shrink-0 place-items-center rounded-full border border-border text-muted transition hover:border-accent hover:text-secondary">
                         <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M7 17 17 7M7 7h10v10"/>
@@ -266,7 +266,7 @@
 
                 <div class="flex-1 overflow-x-auto">
                     <table class="w-full min-w-[720px] text-left text-sm">
-                        <caption class="sr-only">Recent custom bouquet records</caption>
+                        <caption class="sr-only">Recent orders</caption>
                         <thead class="bg-background-secondary/60 text-xs font-bold uppercase tracking-wide text-muted">
                             <tr>
                                 <th scope="col" class="px-6 py-4">Order</th>
@@ -302,7 +302,7 @@
                                 <tr>
                                     <td colspan="6" class="px-6 py-12 text-center">
                                         <p class="font-bold text-foreground">No previous orders yet</p>
-                                        <p class="mt-1 text-sm text-muted">Saved custom bouquets will appear here once customers start building.</p>
+                                        <p class="mt-1 text-sm text-muted">All orders except cancelled will appear here once customers start building.</p>
                                     </td>
                                 </tr>
                             {% endfor %}
@@ -314,8 +314,8 @@
                     <p class="text-sm font-bold text-muted">
                         Showing {{ recent_builds|length }} most recent record{{ recent_builds|length|pluralize }}
                     </p>
-                    <a href="{% url 'admin:customization_custombouquet_changelist' %}"
-                       class="text-sm font-bold text-secondary transition hover:text-primary">View all custom bouquets →</a>
+                    <a href="{% url 'admin:orders_order_changelist' %}"
+                       class="text-sm font-bold text-secondary transition hover:text-primary">View all orders →</a>
                 </footer>
             </section>
 
