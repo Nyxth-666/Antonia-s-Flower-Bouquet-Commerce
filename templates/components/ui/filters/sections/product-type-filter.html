@@ -4,9 +4,9 @@
             <input
                 type="checkbox"
                 name="product_type"
-                value="{{ value }}"
+                value="{{ arrangement.id }}"
                 class="size-4 accent-primary"
-                {% if value in selected_product_types %}checked{% endif %}
+                {% if arrangement.id|stringformat:"s" in selected_product_types %}checked{% endif %}
             >
             <span>{{ arrangement.name }}</span>
         </label>

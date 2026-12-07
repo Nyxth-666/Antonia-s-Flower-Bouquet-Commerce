@@ -1,4 +1,4 @@
-<a href="{% url 'catalog:catalog' %}"
+<a href="{% url 'catalog:catalog' %}?flower_type={{ flower_type.id }}"
    class="group relative flex h-[255px] w-full max-w-[275.75px] flex-col justify-end overflow-hidden rounded-card border border-border bg-card transition-all duration-300 hover:shadow-lg hover:shadow-accent/30">
 
     {% if flower_type.image %}
