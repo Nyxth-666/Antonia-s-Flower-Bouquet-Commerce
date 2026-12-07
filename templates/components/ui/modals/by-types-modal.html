@@ -12,7 +12,7 @@
     <div class="grid grid-cols-2 gap-4">
         {% for flower in flower_types %}
           <a
-          href="{% url 'catalog:catalog' %}"
+          href="{% url 'catalog:catalog' %}?flower_type={{ flower.id }}"
           class="mb-2 block text-sm text-muted transition hover:text-primary"
           >
           {{ flower.name }}
@@ -34,7 +34,7 @@
     <div class="grid grid-cols-2 gap-4">
         {% for arrangement in arrangement_types %}
           <a
-          href="{% url 'catalog:catalog' %}"
+          href="{% url 'catalog:catalog' %}?product_type={{ arrangement.id }}"
           class="mb-2 block text-sm text-muted transition hover:text-primary"
           >
           {{ arrangement.name }}
