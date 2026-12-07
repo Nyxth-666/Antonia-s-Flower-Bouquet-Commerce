@@ -3,8 +3,56 @@
 {% block title %}Order {{ order.reference }} | Antonia's{% endblock %}
 
 {% block content %}
+<style>
+    .order-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .order-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        margin-top: 1.5rem;
+    }
+
+    .order-card {
+        padding: 1rem;
+    }
+
+    .order-cancel:hover {
+        background-color: var(--color-error);
+        color: #fff;
+    }
+
+    @media (min-width: 640px) {
+        .order-wrap {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        .order-card {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (min-width: 768px) {
+        .order-layout {
+            grid-template-columns: minmax(0, 1fr) 280px;
+            align-items: start;
+        }
+    }
+
+    @media (min-width: 960px) {
+        .order-wrap {
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+</style>
 <section class="min-h-[60vh] bg-background">
-    <div class="mx-auto w-full max-w-[900px] px-4 py-6 sm:px-6 sm:py-8 lg:px-0">
+    <div class="order-wrap">
         <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
                 <h1 class="font-serif text-xl font-bold text-foreground sm:text-2xl">Order {{ order.reference }}</h1>
@@ -26,8 +74,8 @@
         </ol>
         {% endif %}
 
-        <div class="mt-6 grid gap-5 md:grid-cols-[minmax(0,1fr)_280px]">
-            <div class="rounded-card border border-border bg-card p-4 sm:p-6">
+        <div class="order-layout">
+            <div class="order-card rounded-card border border-border bg-card">
                 <h2 class="font-serif text-sm font-bold text-foreground">Items</h2>
                 <ul class="mt-3 divide-y divide-border">
                     {% for item in order.items.all %}
@@ -48,7 +96,7 @@
                 </dl>
             </div>
 
-            <div class="grid h-fit gap-4 rounded-card border border-border bg-card p-4 text-xs text-foreground sm:p-6">
+            <div class="order-card grid h-fit gap-4 rounded-card border border-border bg-card text-xs text-foreground">
                 <div>
                     <h2 class="font-serif text-sm font-bold">Delivery</h2>
                     <p class="mt-2">{{ order.recipient_name }}</p>
@@ -65,7 +113,7 @@
                 {% if order.can_cancel %}
                     <form method="post" action="{% url 'orders:cancel_order' order.reference %}">
                         {% csrf_token %}
-                        <button type="submit" class="w-full rounded-button border border-error py-1.5 text-xs font-medium text-error transition hover:bg-error hover:text-white">
+                        <button type="submit" class="order-cancel w-full rounded-button border border-error py-1.5 text-xs font-medium text-error transition">
                             Cancel order
                         </button>
                     </form>

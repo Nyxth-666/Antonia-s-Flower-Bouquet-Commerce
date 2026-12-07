@@ -3,8 +3,55 @@
 {% block title %}Checkout | Antonia's{% endblock %}
 
 {% block content %}
+<style>
+    .checkout-wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 1.5rem 1rem 2rem;
+    }
+
+    .checkout-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+        align-items: start;
+    }
+
+    .checkout-card {
+        padding: 1rem;
+    }
+
+    .checkout-submit:disabled {
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+    @media (min-width: 640px) {
+        .checkout-wrap {
+            padding-left: 1.5rem;
+            padding-right: 1.5rem;
+        }
+
+        .checkout-card {
+            padding: 1.5rem;
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .checkout-layout {
+            grid-template-columns: minmax(0, 1fr) 320px;
+        }
+    }
+
+    @media (min-width: 1280px) {
+        .checkout-wrap {
+            padding-left: 0;
+            padding-right: 0;
+        }
+    }
+</style>
 <section class="min-h-[60vh] bg-background">
-    <div class="mx-auto w-full max-w-[1240px] px-4 py-6 sm:px-6 sm:py-8 lg:px-0">
+    <div class="checkout-wrap">
         <h1 class="font-serif text-xl font-bold text-foreground sm:text-2xl">Checkout</h1>
 
         {% if not store_open %}
@@ -14,10 +61,10 @@
             <p class="mt-3 rounded-button border border-border bg-card p-3 text-xs text-error">The minimum order is ₱{{ minimum_order|floatformat:2 }}. Add more to your cart to continue.</p>
         {% endif %}
 
-        <form method="post" class="mt-5 grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <form method="post" class="checkout-layout mt-5">
             {% csrf_token %}
 
-            <div class="grid gap-4 rounded-card border border-border bg-card p-4 sm:p-6">
+            <div class="checkout-card grid gap-4 rounded-card border border-border bg-card">
                 <h2 class="font-serif text-sm font-bold text-foreground">Delivery details</h2>
 
                 {% if form.non_field_errors %}
@@ -129,7 +176,7 @@
                 </div>
 
                 <button type="submit" {% if below_minimum or not store_open %}disabled{% endif %}
-                    class="mt-4 w-full rounded-button bg-[#e05561] py-1.5 text-xs font-medium text-white transition hover:bg-[#c9434f] disabled:cursor-not-allowed disabled:opacity-60">
+                    class="checkout-submit mt-4 w-full rounded-button bg-[#e05561] py-1.5 text-xs font-medium text-white transition hover:bg-[#c9434f]">
                     Place Order
                 </button>
                 <a href="{% url 'orders:cart' %}" class="mt-3 block text-center text-[11px] text-muted hover:underline">Back to cart</a>
