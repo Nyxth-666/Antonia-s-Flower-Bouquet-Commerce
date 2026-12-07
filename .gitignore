@@ -12,6 +12,9 @@ env/
 db.sqlite3
 *.sqlite3
 
+# Neon DB
+neon_data.json
+
 # Environment Variables
 .env
 .env.*
@@ -45,8 +48,3 @@ db_backup*.sqlite3
 
 # Database backups and exports
 backup_data.json
-
-# Temporary Cloudinary inspection scripts
-check_cloudinary_*.py
-migrate_media_to_cloudinary.py
-test_cloudinary_*.py
